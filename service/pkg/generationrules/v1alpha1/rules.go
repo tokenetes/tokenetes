@@ -291,6 +291,10 @@ func (gri *GenerationRulesImp) GetIssuer() string {
 	gri.mu.RLock()
 	defer gri.mu.RUnlock()
 
+	if gri.generationRules.TokenetesConfigGenerationRule.Token == nil {
+		return ""
+	}
+
 	return gri.generationRules.TokenetesConfigGenerationRule.Token.Issuer
 }
 
@@ -298,12 +302,20 @@ func (gri *GenerationRulesImp) GetAudience() string {
 	gri.mu.RLock()
 	defer gri.mu.RUnlock()
 
+	if gri.generationRules.TokenetesConfigGenerationRule.Token == nil {
+		return ""
+	}
+
 	return gri.generationRules.TokenetesConfigGenerationRule.Token.Audience
 }
 
 func (gri *GenerationRulesImp) GetTokenLifetime() (time.Duration, error) {
 	gri.mu.RLock()
 	defer gri.mu.RUnlock()
+
+	if gri.generationRules.TokenetesConfigGenerationRule.Token == nil {
+		return 0, errors.New("token configuration not provided")
+	}
 
 	duration, err := time.ParseDuration(gri.generationRules.TokenetesConfigGenerationRule.Token.LifeTime)
 	if err != nil {
@@ -330,6 +342,13 @@ func (gri *GenerationRulesImp) EvaluateAccess(txnTokenRequest *common.TokenReque
 }
 
 func (gri *GenerationRulesImp) GetSubjectTokenHandler(tokenType common.TokenType) (subjecttokenhandler.TokenHandler, error) {
+	gri.mu.RLock()
+	defer gri.mu.RUnlock()
+
+	if gri.subjectTokenHandlers == nil {
+		return nil, errors.New("subject token configuration not provided")
+	}
+
 	return gri.subjectTokenHandlers.GetHandler(tokenType)
 }
 
